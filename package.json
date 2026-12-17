@@ -1,0 +1,1 @@
+{"author":"Kareem Mohamed Fawzy","description":"قعدة الشلة — ليلة العزومة: Egyptian market-race party game with private rooms by code","engines":{"node":">=18"},"license":"MIT","main":"server.js","name":"qaadet-eshilla","private":true,"scripts":{"start":"node server.js","test":"node test.js"},"type":"commonjs","version":"1.0.0"}

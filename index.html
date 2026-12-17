@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>قعدة الشلة — ليلة العزومة</title>
+<style>
+:root{--bg:#1b1035;--card:#2a1b52;--card2:#36236b;--gold:#ffb703;--pink:#ff5d8f;--teal:#2ec4b6;--txt:#fff7e6;--mut:#cbb8ff}
+*{box-sizing:border-box;font-family:system-ui,'Segoe UI',Tahoma,sans-serif}
+body{margin:0;background:linear-gradient(180deg,#2b1055,#7597de 130%);color:var(--txt);min-height:100vh}
+.wrap{max-width:980px;margin:auto;padding:14px}
+h1{text-align:center;margin:8px 0 2px;font-size:2rem}
+.sub{text-align:center;color:var(--mut);margin:0 0 14px}
+.card{background:var(--card);border:2px solid #4a3290;border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 8px 24px #0006}
+input,select{width:100%;padding:12px;border-radius:10px;border:2px solid #4a3290;background:#1b1035;color:var(--txt);font-size:1rem;margin:6px 0}
+button{background:var(--gold);color:#3a2503;border:0;border-radius:12px;padding:12px 18px;font-size:1rem;font-weight:800;cursor:pointer;margin:4px}
+button.alt{background:var(--teal);color:#04332e}button.pink{background:var(--pink);color:#fff}
+button.ghost{background:#ffffff22;color:var(--txt)}button:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.grow{flex:1}
+.chars{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.char{background:var(--card2);border:3px solid transparent;border-radius:14px;padding:10px;text-align:center;cursor:pointer}
+.char.sel{border-color:var(--gold)}.char.locked{opacity:.55}
+.char .face{font-size:2.2rem}.char small{color:var(--mut);display:block;line-height:1.5}
+.stalls{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.stall{background:linear-gradient(180deg,#fff3d6,#ffd98e);color:#4a2c00;border-radius:14px;padding:12px;border-top:10px solid var(--pink)}
+.stall h3{margin:2px 0}.stall .q{font-size:.9rem;color:#7a5200}
+.badge{background:#0003;border-radius:99px;padding:2px 10px;font-size:.85rem}
+.list li.done{text-decoration:line-through;opacity:.6}
+table{width:100%;border-collapse:collapse}td,th{padding:6px;border-bottom:1px solid #ffffff22;text-align:right}
+.bar{height:12px;background:#0006;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:var(--teal)}
+.modal{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:9;padding:14px}
+.modal.open{display:flex}.modal .box{background:var(--card);border-radius:18px;padding:20px;max-width:480px;width:100%;text-align:center}
+.track{position:relative;height:34px;background:#0006;border-radius:99px;margin:16px 0;overflow:hidden}
+.zone{position:absolute;top:0;bottom:0;background:#2ec4b688}
+.needle{position:absolute;top:0;bottom:0;width:6px;background:#fff}
+.cups{font-size:3.4rem;display:flex;justify-content:center;gap:18px}
+.cups span{cursor:pointer;transition:transform .3s}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.react button{font-size:1.3rem;padding:6px 10px}
+.cert{background:linear-gradient(180deg,#fff8e1,#ffe9a8);color:#5a3b00;border:6px double #b8860b;border-radius:18px;padding:22px;text-align:center}
+.toast{position:fixed;bottom:16px;right:16px;left:16px;text-align:center;z-index:20}
+.toast span{background:#000d;padding:10px 18px;border-radius:99px}
+.log{max-height:130px;overflow:auto;font-size:.92rem;color:var(--mut)}
+.hidden{display:none!important}
+@media(max-width:600px){h1{font-size:1.5rem}button{padding:10px 12px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🛒 قعدة الشلة — ليلة العزومة</h1>
+  <p class="sub">سباق في السوق المصري: خلّص ليستة العزومة، فاصل مع البياعين، واكسب بالنقط مش بالأولوية!</p>
+
+  <section id="home">
+    <div class="card">
+      <div class="row"><div class="grow"><label>اسمك</label><input id="name" maxlength="24" placeholder="اكتب اسمك يا بطل"></div>
+      <div>🪙 <b id="coins">0</b> فكّة</div></div>
+      <h3>اختار شخصيتك</h3><div class="chars" id="chars"></div>
+      <p id="ability" style="color:var(--mut)"></p>
+    </div>
+    <div class="card">
+      <h3>اعمل غرفة جديدة</h3>
+      <label>عدد الجولات</label>
+      <select id="rounds"><option value="3">٣ جولات (الأساسي)</option><option value="6">٦ جولات (ماتش طويل)</option></select>
+      <button id="createBtn">🎉 اعمل غرفة</button>
+    </div>
+    <div class="card">
+      <h3>ادخل غرفة صاحبك</h3>
+      <input id="joinCode" maxlength="4" placeholder="كود الغرفة (٤ حروف)" style="text-transform:uppercase">
+      <button class="alt" id="joinBtn">🚪 ادخل</button>
+    </div>
+    <div class="card"><h3>ازاي تلعب؟</h3>
+      <p>كل جولة ليك ليستة ٥ حاجات من أكشاك مختلفة. اقف في الطابور، ولما ييجي دورك فاصل بميني جيم عشان تنزّل السعر — بس خلي بالك: كل ما البياع يخدم ناس أكتر مزاجه بيبوظ والخصم بيقل. فيه أكشاك فخ مفيهاش حاجة من ليستتك! الفوز بالنقط: نجوم + توفير الفصال + بونص سرعة، وفي الآخر تحدي الشيف ٦٠ ثانية.</p>
+    </div>
+  </section>
+
+  <section id="room" class="hidden">
+    <div class="card">
+      <div class="row"><div class="grow">كود الغرفة: <b id="roomCode" style="font-size:1.6rem;letter-spacing:3px"></b>
+      <button class="ghost" id="copyBtn">📋 انسخ الدعوة</button></div>
+      <div id="phaseInfo"></div></div>
+      <div id="players"></div>
+      <div id="hostBox" class="hidden">
+        <label><input type="checkbox" id="fillBots" style="width:auto"> املأ ببوتات موسومة 🤖 لحد ٤ لاعبين</label><br>
+        <button id="startBtn">▶️ ابدأ الماتش</button>
+        <button class="alt hidden" id="nextBtn">⏭️ الجولة اللي بعدها</button>
+        <button class="pink hidden" id="rematchBtn">🔁 ماتش جديد</button>
+      </div>
+      <div class="react" id="reactions"></div>
+      <div class="log" id="log"></div>
+    </div>
+
+    <div id="game" class="hidden">
+      <div class="card">
+        <div class="row"><div class="grow"><h3 style="margin:0">🧾 ليستة العزومة</h3><ul class="list" id="myList"></ul></div>
+        <div style="min-width:180px">
+          <div>⚡ الطاقة <span id="energyTxt"></span></div><div class="bar"><i id="energyBar"></i></div>
+          <div>🧘 الصبر <span id="patienceTxt"></span></div><div class="bar"><i id="patienceBar" style="background:var(--pink)"></i></div>
+          <button class="ghost" id="restBtn">☕ استراحة شاي</button>
+        </div></div>
+      </div>
+      <div class="stalls" id="stalls"></div>
+    </div>
+    <div id="chef" class="card hidden" style="text-align:center">
+      <h2>👨‍🍳 تحدي الشيف</h2><p>دوس على المكوّن اللي بينوّر قبل ما يطفي! فاضل <b id="chefTime"></b> ثانية — جمعت <b id="chefScore">0</b></p>
+      <div id="chefGrid" class="opts"></div>
+    </div>
+    <div id="results" class="hidden"></div>
+  </section>
+</div>
+
+<div class="modal" id="modal"><div class="box" id="modalBox"></div></div>
+<div class="toast hidden" id="toast"><span></span></div>
+
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const CHARS=[
+ {n:'عم سيد',f:'👴',s:[2,2,5,4],a:'حكيم السوق: خصم فصال أزيد',cost:0},
+ {n:'أم كريم',f:'🧕',s:[3,3,4,3],a:'ست بيت شاطرة: ليستة أوضح',cost:0},
+ {n:'زيزو',f:'🧑‍🎤',s:[2,5,3,3],a:'سريع البرق: طابور أخف',cost:0},
+ {n:'نونو',f:'👧',s:[2,4,4,3],a:'دلوعة البياعين: مزاجهم أهدى',cost:0},
+ {n:'الوحش',f:'💪',s:[5,3,2,3],a:'عضلات: طاقة أكبر',cost:100},
+ {n:'البرنس',f:'🤴',s:[2,3,3,5],a:'أناقة تفتح القلوب والأسعار',cost:150},
+ {n:'الدكتور',f:'🧑‍⚕️',s:[2,2,5,4],a:'حسابات دقيقة في الفصال',cost:200},
+ {n:'الكابتن',f:'⚽',s:[4,5,2,2],a:'لياقة ماتش كامل',cost:250},
+ {n:'الشيف',f:'👨‍🍳',s:[3,3,4,3],a:'ملك تحدي الشيف',cost:300},
+ {n:'الحاجّة',f:'👵',s:[2,2,5,4],a:'خبرة ٥٠ سنة سوق',cost:350},
+ {n:'المليونير',f:'🤑',s:[3,2,3,5],a:'فلوسه بتتكلم',cost:500},
+ {n:'الأسطورة',f:'🦸',s:[4,4,3,2],a:'أسطورة الحارة كلها',cost:800},
+];
+let profile=JSON.parse(localStorage.getItem('qaada-profile')||'{"coins":0,"unlocked":[0,1,2,3],"charId":0,"name":"","wins":0,"games":0}');
+let session=JSON.parse(localStorage.getItem('qaada-session')||'null');
+let room=null, pollTimer=null, chefTimer=null, chefLocal=0, chefTarget=-1, rewarded=false;
+function saveProfile(){localStorage.setItem('qaada-profile',JSON.stringify(profile));$('coins').textContent=profile.coins;}
+function toast(m){const t=$('toast');t.querySelector('span').textContent=m;t.classList.remove('hidden');setTimeout(()=>t.classList.add('hidden'),3200);}
+async function api(action,extra){
+  const r=await fetch('/api/game',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify(Object.assign({action},session||{},extra||{}))});
+  const j=await r.json();
+  if(!j.ok)throw new Error(j.error||'حصلت مشكلة');
+  return j.data;
+}
+function renderChars(){
+  $('chars').innerHTML=CHARS.map((c,i)=>{
+    const locked=!profile.unlocked.includes(i);
+    return `<div class="char ${profile.charId===i?'sel':''} ${locked?'locked':''}" data-i="${i}">
+      <div class="face">${c.f}</div><b>${c.n}</b>
+      <small>قوة ${c.s[0]} · سرعة ${c.s[1]}<br>ذكاء ${c.s[2]} · أناقة ${c.s[3]}</small>
+      ${locked?`<small>🔒 ${c.cost} فكّة</small>`:''}</div>`;
+  }).join('');
+  document.querySelectorAll('.char').forEach(el=>el.onclick=()=>{
+    const i=+el.dataset.i,c=CHARS[i];
+    if(!profile.unlocked.includes(i)){
+      if(profile.coins<c.cost)return toast('فكّتك مش كفاية يا بطل 🪙');
+      profile.coins-=c.cost;profile.unlocked.push(i);toast('فتحت '+c.n+' 🎉');
+    }
+    profile.charId=i;saveProfile();renderChars();
+    if(session)api('setCharacter',{charId:i}).then(d=>{room=d.room;render();}).catch(()=>{});
+  });
+  $('ability').textContent='⭐ '+CHARS[profile.charId].a;
+}
+function me(){return room&&room.players.find(p=>p.id===session.playerId);}
+function enterRoom(data){
+  session={code:data.code,playerId:data.playerId,secret:data.secret};
+  localStorage.setItem('qaada-session',JSON.stringify(session));
+  room=data.room;rewarded=false;
+  $('home').classList.add('hidden');$('room').classList.remove('hidden');
+  clearInterval(pollTimer);pollTimer=setInterval(poll,1250);render();
+}
+async function poll(){try{const d=await api('state');room=d.room;render();}catch(e){/* keep trying */}}
+function fmtTime(ms){const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
+function render(){
+  if(!room)return;
+  $('roomCode').textContent=room.code;
+  const m=me(),isHost=room.hostId===session.playerId;
+  const phases={lobby:'⏳ مستنيين الشلة تدخل',playing:'🛒 الجولة '+room.round+' من '+room.roundsTotal+' — فاضل '+fmtTime(room.roundEndsAt-Date.now()),
+    roundEnd:'⏰ خلصت الجولة '+room.round,chef:'👨‍🍳 تحدي الشيف!',finished:'🏆 خلصت العزومة'};
+  $('phaseInfo').innerHTML='<span class="badge">'+phases[room.phase]+'</span>';
+  const sorted=room.players.slice().sort((a,b)=>b.points-a.points);
+  $('players').innerHTML='<table><tr><th>اللاعب</th><th>نقط</th><th>نجوم</th><th>توفير</th><th>اشترى</th><th></th></tr>'+
+    sorted.map(p=>`<tr><td>${CHARS[p.charId].f} ${p.name}${p.bot?' 🤖':''}${p.id===room.hostId?' 👑':''}</td><td>${p.points}</td><td>⭐${p.stars}</td><td>${p.savings} ج</td><td>${p.boughtCount}/${p.listCount||5}</td><td>${p.finished?'🏁':''}</td></tr>`).join('')+'</table>';
+  $('hostBox').classList.toggle('hidden',!isHost);
+  $('startBtn').classList.toggle('hidden',room.phase!=='lobby');
+  $('nextBtn').classList.toggle('hidden',room.phase!=='roundEnd');
+  $('rematchBtn').classList.toggle('hidden',room.phase!=='finished');
+  $('log').innerHTML=room.log.slice().reverse().map(l=>'<div>'+l.text+'</div>').join('')+
+    room.reactions.slice().reverse().map(r=>'<div>'+r.emoji+' '+r.name+'</div>').join('');
+  const playing=room.phase==='playing';
+  $('game').classList.toggle('hidden',!playing&&room.phase!=='roundEnd');
+  if(m&&m.list){
+    $('myList').innerHTML=m.list.map(e=>`<li class="${e.done?'done':''}">${e.item} — ${e.done?'دفعت '+e.paid+' ج':'سعره '+e.price+' ج'}</li>`).join('');
+    $('energyTxt').textContent=m.energy;$('energyBar').style.width=m.energy+'%';
+    $('patienceTxt').textContent=m.patience;$('patienceBar').style.width=m.patience+'%';
+  }
+  $('stalls').innerHTML=room.stalls.map(st=>{
+    const mine=m&&m.list&&m.list.some(e=>!e.done&&e.stallId===st.id);
+    const inQ=m&&m.queueStall===st.id;
+    const front=inQ&&st.queue[0]&&st.queue[0].id===session.playerId;
+    return `<div class="stall"><h3>${st.emoji} ${st.name}</h3>
+      <div>مزاج البياع: <b>${st.moodLabel}</b></div>
+      <div class="q">الطابور: ${st.queue.length?st.queue.map(q=>q.name).join(' ← '):'فاضي 🎉'}</div>
+      <div class="q">${st.items.map(i=>i.item+' '+i.price+'ج').join(' · ')}</div>
+      ${playing&&!m.finished?(front&&mine
+        ?`<button data-haggle="${st.id}">🤝 فاصل!</button><button class="ghost" data-buy="${st.id}">ادفع كامل</button>`
+        :inQ?`<button class="ghost" data-leave="1">سيب الطابور</button>`
+        :`<button data-queue="${st.id}">${mine?'اقف في الطابور':'زور الكشك'}</button>`):''}
+    </div>`;
+  }).join('');
+  document.querySelectorAll('[data-queue]').forEach(b=>b.onclick=()=>act('queue',{stallId:b.dataset.queue}));
+  document.querySelectorAll('[data-leave]').forEach(b=>b.onclick=()=>act('leaveQueue'));
+  document.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>act('buyDirect'));
+  document.querySelectorAll('[data-haggle]').forEach(b=>b.onclick=startHaggle);
+  // Chef challenge
+  const chef=room.phase==='chef';
+  $('chef').classList.toggle('hidden',!chef);
+  if(chef&&!chefTimer)startChef();
+  if(!chef&&chefTimer){clearInterval(chefTimer);chefTimer=null;}
+  if(chef)$('chefTime').textContent=Math.max(0,Math.ceil((room.chefEndsAt-Date.now())/1000));
+  // Results certificate
+  if(room.phase==='finished'&&room.awards){
+    $('results').classList.remove('hidden');
+    $('results').innerHTML=`<div class="cert"><h2>🏆 شهادة ليلة العزومة الرسمية</h2>
+      <p>البطل: <b>${room.awards.champion}</b></p>
+      <p>🤝 ملك الفصال: ${room.awards.hagglingKing} · 🧿 أكتر واحد اتزنق في أكشاك فخ: ${room.awards.mostTrapped} · 👨‍🍳 نجم الشيف: ${room.awards.chefStar}</p>
+      <p>${sorted.map((p,i)=>(i+1)+'. '+p.name+' — '+p.points+' نقطة').join('<br>')}</p></div>`;
+    if(!rewarded&&m){rewarded=true;profile.games++;const gain=Math.round(m.points/10);
+      if(sorted[0].id===m.id)profile.wins++;profile.coins+=gain;saveProfile();
+      toast('كسبت '+gain+' فكّة 🪙');}
+  }else $('results').classList.add('hidden');
+}
+async function act(action,extra){try{const d=await api(action,extra);room=d.room;render();return d;}catch(e){toast(e.message);}}
+// ---- haggling mini-games (6 types; server owns the money math) ----
+async function startHaggle(){
+  let d;try{d=await api('haggle');}catch(e){return toast(e.message);}
+  room=d.room;
+  const box=$('modalBox');$('modal').classList.add('open');
+  const done=async score=>{
+    $('modal').classList.remove('open');
+    const r=await act('haggleResult',{score});
+    if(r)toast('دفعت '+r.paid+' ج ووفّرت '+r.saved+' ج 🤝');
+  };
+  const head=`<h3>🤝 فصال على ${d.item} (${d.price} ج)</h3><p>مزاج البياع ${d.mood}/٤ — كل ما تلعب أحسن الخصم يكبر</p>`;
+  if(d.miniGame==='timing'){
+    box.innerHTML=head+'<p>وقّف الإبرة في المنطقة الخضرا!</p><div class="track"><div class="zone" style="right:42%;width:16%"></div><div class="needle" id="needle"></div></div><button id="stop">وقّف!</button>';
+    let pos=0,dir=1;const iv=setInterval(()=>{pos+=dir*2.2;if(pos>98||pos<0)dir*=-1;$('needle').style.right=pos+'%';},16);
+    $('stop').onclick=()=>{clearInterval(iv);done(Math.max(0,1-Math.abs(pos-50)/50));};
+  }else if(d.miniGame==='tap'){
+    let taps=0;box.innerHTML=head+'<p>دوس بسرعة! <b id="tapCount">0</b>/١٥ في ٥ ثواني</p><button id="tapBtn" style="font-size:2rem">👆 دوس!</button>';
+    $('tapBtn').onclick=()=>{$('tapCount').textContent=++taps;};
+    setTimeout(()=>done(Math.min(1,taps/15)),5000);
+  }else if(d.miniGame==='math'){
+    const a=3+Math.floor(Math.random()*20),b=2+Math.floor(Math.random()*12),ans=a*b;
+    const opts=[ans,ans+a,ans-b,ans+10].sort(()=>Math.random()-.5),t0=Date.now();
+    box.innerHTML=head+`<p style="font-size:1.6rem">${a} × ${b} = ؟</p><div class="opts">${opts.map(o=>`<button data-o="${o}">${o}</button>`).join('')}</div>`;
+    box.querySelectorAll('[data-o]').forEach(btn=>btn.onclick=()=>done(+btn.dataset.o===ans?Math.max(.4,1-(Date.now()-t0)/10000):0.05));
+  }else if(d.miniGame==='memory'){
+    const seq=['🍅','🥩','🧀','🍞'].sort(()=>Math.random()-.5);let idx=0;
+    box.innerHTML=head+'<p>احفظ الترتيب: <b style="font-size:1.8rem">'+seq.join(' ')+'</b></p><p id="memMsg">بيختفي بعد ٣ ثواني…</p><div class="opts" id="memOpts"></div>';
+    setTimeout(()=>{$('memMsg').textContent='دوس عليهم بنفس الترتيب';
+      $('memOpts').innerHTML=seq.slice().sort(()=>Math.random()-.5).map(e=>`<button data-e="${e}" style="font-size:1.8rem">${e}</button>`).join('');
+      box.querySelectorAll('[data-e]').forEach(btn=>btn.onclick=()=>{
+        if(btn.dataset.e===seq[idx]){idx++;btn.disabled=true;if(idx===seq.length)done(1);}
+        else done(idx/seq.length*.7);});
+    },3000);
+  }else if(d.miniGame==='shell'){
+    const win=Math.floor(Math.random()*3);
+    box.innerHTML=head+'<p>الفكّة تحت أنهي كوباية؟ 🪙</p><div class="cups">'+[0,1,2].map(i=>`<span data-i="${i}">🥤</span>`).join('')+'</div><p id="shellMsg">بيتلخبطوا… ركّز!</p>';
+    const cups=box.querySelectorAll('.cups span');let n=0;
+    const iv=setInterval(()=>{cups.forEach(c=>c.style.transform='translateX('+(Math.random()*30-15)+'px)');
+      if(++n>8){clearInterval(iv);cups.forEach(c=>c.style.transform='');$('shellMsg').textContent='اختار كوباية!';}},220);
+    cups.forEach(c=>c.onclick=()=>{if(n<=8)return;done(+c.dataset.i===win?1:0.15);});
+  }else{ // reaction
+    box.innerHTML=head+'<p>استنى الأخضر وبعدين دوس بسرعة!</p><button id="reactBtn" style="background:#888;width:100%;height:110px;font-size:1.4rem">استنى…</button>';
+    const btn=$('reactBtn');let t0=0,ready=false;
+    const to=setTimeout(()=>{ready=true;t0=Date.now();btn.style.background='#2ec4b6';btn.textContent='دوس دلوقتي!';},1200+Math.random()*2500);
+    btn.onclick=()=>{if(!ready){clearTimeout(to);return done(0.05);}
+      done(Math.max(.1,Math.min(1,1-(Date.now()-t0-200)/800)));};
+  }
+}
+// ---- chef challenge ----
+function startChef(){
+  chefLocal=0;const foods=['🍅','🧀','🥩','🍞','🌶️','🧅','🥚','🍋'];
+  const grid=$('chefGrid');
+  const paint=()=>{chefTarget=Math.floor(Math.random()*foods.length);
+    grid.innerHTML=foods.map((f,i)=>`<button data-i="${i}" style="font-size:2rem;${i===chefTarget?'background:var(--teal)':''}">${f}</button>`).join('');
+    grid.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+      if(+b.dataset.i===chefTarget){chefLocal++;$('chefScore').textContent=chefLocal;
+        if(chefLocal%5===0)api('chefScore',{score:chefLocal}).catch(()=>{});paint();}
+    });};
+  paint();
+  chefTimer=setInterval(()=>{if(room&&room.phase==='chef')
+    $('chefTime').textContent=Math.max(0,Math.ceil((room.chefEndsAt-Date.now())/1000));
+    else{api('chefScore',{score:chefLocal}).catch(()=>{});clearInterval(chefTimer);chefTimer=null;}},500);
+}
+// ---- wiring ----
+$('reactions').innerHTML=['😂','🔥','👏','😱','🎉','🍉','☕','💀'].map(e=>`<button class="ghost" data-r="${e}">${e}</button>`).join('');
+document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>act('reaction',{emoji:b.dataset.r}));
+$('createBtn').onclick=async()=>{
+  profile.name=$('name').value.trim();saveProfile();
+  try{enterRoom(await api('create',{name:profile.name||'لاعب',charId:profile.charId,rounds:+$('rounds').value}));}
+  catch(e){toast(e.message);}
+};
+$('joinBtn').onclick=async()=>{
+  profile.name=$('name').value.trim();saveProfile();
+  try{enterRoom(await api('join',{code:$('joinCode').value.trim().toUpperCase(),name:profile.name||'لاعب',charId:profile.charId}));}
+  catch(e){toast(e.message);}
+};
+$('copyBtn').onclick=()=>{const txt='تعالى العب قعدة الشلة معايا 🛒 كود الغرفة: '+room.code+' — '+location.href;
+  (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast('اتنسخت الدعوة 📋')).catch(()=>toast(txt));};
+$('startBtn').onclick=()=>act('start',{fillBots:$('fillBots').checked,fillTo:4});
+$('nextBtn').onclick=()=>act('nextRound');
+$('rematchBtn').onclick=()=>act('rematch');
+$('restBtn').onclick=()=>act('rest');
+$('name').value=profile.name||'';
+saveProfile();renderChars();
+if(session)api('state').then(d=>{room=d.room;$('home').classList.add('hidden');
+  $('room').classList.remove('hidden');pollTimer=setInterval(poll,1250);render();})
+  .catch(()=>{session=null;localStorage.removeItem('qaada-session');});
+</script>
+</body>
+</html>
